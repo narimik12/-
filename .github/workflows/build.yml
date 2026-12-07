@@ -1,5 +1,7 @@
 name: Build debug APK
 on: [workflow_dispatch, push]
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,10 +14,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Лицензии Android SDK
-        run: yes | sdkmanager --licenses > /dev/null
+      - name: Найти sdkmanager и принять лицензии
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
       - name: Платформа и build-tools
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Сборка debug APK
         run: gradle assembleDebug --stacktrace
       - name: Проверка APK (подпись и структура)
@@ -28,3 +33,4 @@ jobs:
         with:
           name: schoolwidget-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          
