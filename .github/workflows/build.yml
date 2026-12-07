@@ -12,10 +12,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - uses: android-actions/setup-android@v3
-      - run: yes | sdkmanager --licenses
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-      - run: gradle assembleDebug --stacktrace
+      - name: Лицензии Android SDK
+        run: yes | sdkmanager --licenses > /dev/null
+      - name: Платформа и build-tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Сборка debug APK
+        run: gradle assembleDebug --stacktrace
       - name: Проверка APK (подпись и структура)
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
