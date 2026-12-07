@@ -20,7 +20,8 @@ jobs:
           echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
       - name: Платформа и build-tools
-        run: "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
+        run: |
+          "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Сборка debug APK
         run: gradle assembleDebug --stacktrace
       - name: Проверка APK (подпись и структура)
@@ -33,3 +34,4 @@ jobs:
         with:
           name: schoolwidget-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+        
